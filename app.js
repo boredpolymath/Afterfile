@@ -84,7 +84,7 @@ const sample = () => ({
 });
 const keys = { demo: 'dln.demo.v1', personal: 'dln.personal.v1', mode: 'dln.mode.v1' };
 let mode = 'demo';
-const APP_VERSION = '1.0.0-rc.1';
+const APP_VERSION = '1.0.0-rc.2';
 let storageError = '';
 let loadedRaw = null;
 let recoveryRaw = null;

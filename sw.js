@@ -1,6 +1,7 @@
 'use strict';
 
-const CACHE = 'digital-legacy-shell-v25';
+const CACHE_PREFIX = 'afterfile:' + self.registration.scope + ':';
+const CACHE = CACHE_PREFIX + 'v26';
 const shell = [
   './', './index.html', './styles.css', './app.js', './backup-crypto.js', './catalog.js',
   './manifest.webmanifest', './PRIVACY.md', './INSTALL.md', './afterfile.svg', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'
@@ -10,7 +11,7 @@ self.addEventListener('install', event => {
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key =>
-    key.startsWith('digital-legacy-shell-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+    key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -18,8 +19,12 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
       !url.href.startsWith(self.registration.scope) || url.pathname.endsWith('/policies.json')) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match('./index.html')));
+    event.respondWith(fetch(request).catch(async () => {
+      const cache = await caches.open(CACHE);
+      return (await cache.match(new URL('index.html', self.registration.scope).href)) || Response.error();
+    }));
     return;
   }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
+  event.respondWith(caches.open(CACHE).then(async cache =>
+    (await cache.match(request)) || fetch(request)));
 });

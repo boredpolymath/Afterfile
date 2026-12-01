@@ -19,6 +19,9 @@ jobs:
         id: chrome
         with:
           chrome-version: stable
+      - run: python3 scripts/check-pwa-identity.py
+      - run: node tests/pwa-isolation.mjs
+      - run: python3 tests/pwa-identity.py
       - run: npm ci
       - run: npx playwright install --with-deps firefox webkit
       - run: node tests/run.mjs
@@ -28,6 +31,7 @@ jobs:
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
       - run: python3 scripts/package.py
+      - run: python3 scripts/check-pwa-identity.py --site dist/site
       - uses: actions/upload-artifact@v4
         with:
           name: afterfile-release-candidate

@@ -67,6 +67,10 @@ Released under the [MIT License](LICENSE).
 
 ## Release status
 
-Version **1.0.0-rc.1** is a release candidate. See [installation and recovery](INSTALL.md), [privacy](PRIVACY.md), [changes](CHANGELOG.md), [provider review](PROVIDER_REVIEW.md), and [release acceptance](RELEASE.md) for verification results and outstanding manual checks.
+Version **1.0.0-rc.2** is a release candidate. See [installation and recovery](INSTALL.md), [privacy](PRIVACY.md), [changes](CHANGELOG.md), [provider review](PROVIDER_REVIEW.md), and [release acceptance](RELEASE.md) for verification results and outstanding manual checks.
 
 Install development dependencies with `npm ci` and test browsers with `npx playwright install firefox webkit`, then run `npm test`. Build a distributable ZIP with `python3 scripts/package.py`.
+
+## PWA deployment safeguards
+
+See [PWA_DEPLOYMENT.md](PWA_DEPLOYMENT.md) for app identity isolation, deployment checks, and repair of an old conflicting shortcut.

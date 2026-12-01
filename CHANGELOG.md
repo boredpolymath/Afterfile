@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.2 — 2026-11-30
+
+- Give Afterfile the explicit /Afterfile/ installed app ID to prevent replacement of another GitHub Pages PWA.
+- Isolate service-worker caches by app and registration scope.
+- Gate deployments on repository identity, manifest ownership, artifact checks and cache-isolation regression tests.
+- Document one-time recovery of shortcuts affected by the former shared root identity.
+
 ## 1.0.0-rc.1 — 2026-11-30
 
 - Account inventory, provider guidance, trusted contacts, readiness, review dates, and printable handoffs.

@@ -67,6 +67,8 @@ try {
   await css(1440,1000);
   await run('Page.navigate',{url:process.env.APP_URL || 'http://127.0.0.1:8765/'});
   await until(text('Estate overview'));
+  await run('Page.getAppManifest');
+  assert.equal(new URL((await run('Page.getAppId')).appId).pathname, '/Afterfile/');
   assert(await js(`['.workspace-head h1','.panel-title h2','.brand','.panel-summary','.nav-item','.button.primary','.ledger-field'].every(selector => {
     const style = getComputedStyle(document.querySelector(selector));
     return style.fontFamily.startsWith('Georgia') && style.letterSpacing === 'normal';
@@ -651,10 +653,10 @@ try {
   const beforeUpgrade = await storedPlan();
   await js(`navigator.serviceWorker.register('__previous-sw.js', {scope:'./'})`);
   await until(`navigator.serviceWorker.controller?.scriptURL.endsWith('/__previous-sw.js')`);
-  assert(await js(`caches.has('digital-legacy-shell-previous')`));
+  assert(await js(`caches.has('afterfile:' + new URL('./', location.href).href + ':previous')`));
   await run('Page.reload');
   await until(`navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js')`);
-  await until(`caches.has('digital-legacy-shell-previous').then(found=>!found)`);
+  await until(`caches.has('afterfile:' + new URL('./', location.href).href + ':previous').then(found=>!found)`);
   assert.deepEqual(await storedPlan(),beforeUpgrade);
 
   assert(await js(`(async () => {

@@ -49,3 +49,7 @@ If browser storage is blocked or full, changes report a save error. Free space o
 ## Hosting
 
 The release is a static application and can be served from HTTPS, including a subdirectory. Use a stable origin and path. Keep access logs and hosting privacy terms in mind. The repository deploys the verified static package to GitHub Pages.
+
+## Installed shortcut identity repair
+
+Versions before 1.0.0-rc.2 declared a hostname-root app identity that could collide with DebtShark. The corrected Afterfile identity is /Afterfile/. See [PWA_DEPLOYMENT.md](PWA_DEPLOYMENT.md) for one-time installation repair. Export backups before removing old shortcuts and keep browser site data.
