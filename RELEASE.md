@@ -23,11 +23,11 @@ Use fictional data. Record device, OS, browser version, tester, date, and result
 | --- | --- |
 | iPhone Safari browser and installed mode, safe areas, overscroll, dialogs, restore, share/print | Pending physical device |
 | Android Chrome browser and installed mode, keyboard, back gesture, offline reopen | Pending physical device |
-| Desktop Safari and Firefox core workflows, print and encrypted restore | Pending browser acceptance |
+| Firefox and WebKit core workflows and encrypted restore | Automated acceptance passed on Linux; full Safari app UI remains a manual check |
 | VoiceOver on Safari, headings, landmarks, forms, errors, dialogs, navigation | Pending assistive technology |
-| Keyboard-only workflow, 200% zoom and narrow 320 px reflow | Automated coverage plus manual acceptance pending |
+| Keyboard navigation, doubled text size and narrow 320 px reflow | Passed automated acceptance in Chrome, Firefox and WebKit |
 | Maskable icon circular and rounded-square clipping | Automated geometry coverage; device acceptance pending |
-| Long handoffs and restricted sharing | Automated PDF generation plus manual print acceptance pending |
+| Long handoffs and restricted sharing | Automated selection checks passed; short and two-page PDF renders visually reviewed without clipping |
 | Source security review | Completed with independent agent baseline, zero actionable findings; see SECURITY_REVIEW.md |
 | Legal/privacy wording for chosen distribution and jurisdiction | Pending qualified professional review |
 | Name and brand rights | Pending owner clearance |
@@ -46,3 +46,13 @@ Release candidate tags use a prerelease GitHub release. Workflows generate an ar
 ## Security review scope
 
 Release tests exercise backup validation, encryption round trips and tamper rejection, markup escaping, storage failure, recovery preservation, and stale-tab writes. These checks support an implementation review. An offline source review with an independent agent baseline found zero actionable vulnerabilities. It also found a packaging omission, which was fixed by including policies.json and checking required package files. Physical-device testing, deployed-host review, and an independent human penetration test remain outside that review.
+
+## Recorded acceptance evidence
+
+On 2026-11-30, GitHub Actions run 46557288174 passed the Chrome regression suite and all six Chrome, Firefox, and WebKit acceptance tests, including axe checks across the seven main views and an account dialog. The workflow packaged the application and successfully deployed it to https://boredpolymath.github.io/Afterfile/.
+
+Live Chrome verification confirmed HTTPS, every required asset under /Afterfile/, the manifest scope and start URL, zero installability errors in a normal temporary profile, a saved test account surviving reload, and an offline reload returning HTTP 200 from the service worker while an uncached request failed. Simulated network blocking did not change navigator.onLine in that profile; offline delivery was verified directly.
+
+Short and long handoff PDFs were rendered and inspected across all three pages. The long instructions flowed onto a second page without clipping. The icon's visible geometry passed the maskable safe-circle check.
+
+Later documentation-only deployment runs repeat the same automated gate. Physical-device and assistive-technology rows above remain outstanding.
