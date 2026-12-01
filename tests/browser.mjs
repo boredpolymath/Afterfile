@@ -60,7 +60,7 @@ try {
     }
     assert.fail('Missing: ' + expression);
   };
-  const text = value => 'document.body.innerText.includes(' + JSON.stringify(value) + ')';
+  const text = value => 'document.body?.innerText.includes(' + JSON.stringify(value) + ')';
   const click = selector => js('document.querySelector(' + JSON.stringify(selector) + ').click()');
   const set = (selector,value) => js('document.querySelector(' + JSON.stringify(selector) + ').value = ' + JSON.stringify(value));
   const submit = () => js('document.querySelector("form").requestSubmit()');
