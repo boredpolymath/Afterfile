@@ -31,3 +31,10 @@ Entries marked verified or outdated require a verification date in YYYY-MM-DD fo
 ## Report problems
 
 Use GitHub issues for reproducible bugs and feature proposals. Include the browser, device size, expected result, actual result, and steps using fictional data. Follow SECURITY.md for vulnerabilities and the Code of Conduct for community concerns.
+
+## Release automation
+
+Install test dependencies with `npm ci`, then run `npx playwright install firefox webkit`.
+Run `npm test` for the Chrome regression suite and cross-browser accessibility checks.
+Use `CHROME_PATH` when Chrome is installed outside the default macOS location.
+Test artifacts go in ignored work/ and test-results/. Production code has no package dependencies.

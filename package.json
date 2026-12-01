@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1"
+  },
+  "name": "afterfile",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/run.mjs && playwright test",
+    "test:browser": "playwright test",
+    "package": "python3 scripts/package.py"
+  }
+}

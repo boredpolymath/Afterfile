@@ -1,9 +1,9 @@
 'use strict';
 
-const CACHE = 'digital-legacy-shell-v22';
+const CACHE = 'digital-legacy-shell-v23';
 const shell = [
-  './', './index.html', './styles.css', './app.js', './catalog.js',
-  './manifest.webmanifest', './afterfile.svg', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'
+  './', './index.html', './styles.css', './app.js', './backup-crypto.js', './catalog.js',
+  './manifest.webmanifest', './PRIVACY.md', './INSTALL.md', './afterfile.svg', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));

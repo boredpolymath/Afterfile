@@ -14,4 +14,4 @@ The maintainer will assess reports as availability permits. There is no guarante
 
 ## Data handling
 
-Afterfile stores plans in unencrypted browser storage and exports unencrypted JSON files. Device and browser-profile access can expose those records. Keep credentials, recovery codes, and private keys out of plans and reports.
+Afterfile stores plans in unencrypted browser storage and offers plain JSON exports and optional password-encrypted backups. Device and browser-profile access can expose those records. Keep credentials, recovery codes, and private keys out of plans and reports.

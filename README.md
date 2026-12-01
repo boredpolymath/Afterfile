@@ -4,7 +4,7 @@
 
 Afterfile helps you organize digital accounts, record your wishes, and prepare the people you trust to handle what comes next. Keep an inventory, connect accounts to trusted contacts, review provider guidance, and create a readable handoff.
 
-![Afterfile wordmark](afterfile.svg)
+![Afterfile account inventory and readiness overview](docs/overview.png)
 
 ## What you can do
 
@@ -35,9 +35,9 @@ Keep using the same browser profile and address to return to your plan. On a sup
 
 Planning records stay in the browser's local storage. Afterfile has no account service, cloud sync, or analytics. Provider links open external websites.
 
-Browser storage and JSON exports are unencrypted. Anyone with access to the browser profile or an exported file may be able to read the plan. Keep passwords, recovery keys, and access codes out of account instructions. Store exports privately.
+Browser storage and plain JSON exports are unencrypted. Password-encrypted backups are available in Plan settings. Anyone with access to the browser profile or an exported file may be able to read the plan. Keep passwords, recovery keys, and access codes out of account instructions. Store exports privately.
 
-In **Plan settings → Backup and restore**, choose **Download JSON** regularly. Clearing browser data, switching profiles, or changing the app's address can make a saved plan unavailable. Restore previews show what a backup contains before you choose merge or replacement.
+In **Plan settings → Backup and restore**, create an **Encrypted backup** regularly or use **Download JSON** for a plain export. Clearing browser data, switching profiles, or changing the app's address can make a saved plan unavailable. Restore previews show what a backup contains before you choose merge or replacement.
 
 ## Create a handoff
 
@@ -60,3 +60,9 @@ Afterfile uses plain HTML, CSS, and JavaScript. `app.js` handles the interface a
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Release status
+
+Version **1.0.0-rc.1** is a release candidate. See [installation and recovery](INSTALL.md), [privacy](PRIVACY.md), [changes](CHANGELOG.md), [provider review](PROVIDER_REVIEW.md), and [release acceptance](RELEASE.md) for verification results and outstanding manual checks.
+
+Install development dependencies with `npm ci` and test browsers with `npx playwright install firefox webkit`, then run `npm test`. Build a distributable ZIP with `python3 scripts/package.py`.

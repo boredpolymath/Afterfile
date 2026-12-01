@@ -84,7 +84,11 @@ const sample = () => ({
 });
 const keys = { demo: 'dln.demo.v1', personal: 'dln.personal.v1', mode: 'dln.mode.v1' };
 let mode = 'demo';
+const APP_VERSION = '1.0.0-rc.1';
 let storageError = '';
+let loadedRaw = null;
+let recoveryRaw = null;
+let dialogRaw = null;
 let state;
 let page;
 let menuOpen = false;
@@ -108,31 +112,61 @@ const secondaryPages = ['readiness', 'contacts', 'settings'];
 const compactLabels = {guide:'Guide', review:'Review'};
 
 function load() {
+  recoveryRaw = null;
+  state = blank();
   try {
-    const item = localStorage.getItem(keys[mode]);
-    state = item ? {...blank(), ...JSON.parse(item)} : mode === 'demo' ? sample() : blank();
+    loadedRaw = localStorage.getItem(keys[mode]);
+    if (loadedRaw === null) {
+      state = mode === 'demo' ? sample() : blank();
+      return;
+    }
+    const saved = JSON.parse(loadedRaw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw Error('Invalid plan');
+    const version = saved.storageVersion ?? 1;
+    if (version !== 1) throw Error('Unsupported storage version');
+    // Version 1 predates the explicit storageVersion field.
+    state = readBackupPlan({...blank(), ...saved, formatVersion:1,
+      workspace:mode, exportedAt:new Date().toISOString()}, false).plan;
   } catch {
-    storageError = 'This browser could not read your saved plan.';
-    state = mode === 'demo' ? sample() : blank();
+    recoveryRaw = loadedRaw;
+    storageError = 'Your saved plan needs recovery. The original data has been preserved.';
   }
 }
 try { if (localStorage.getItem(keys.mode) === 'personal') mode = 'personal'; }
 catch { storageError = 'Browser storage is unavailable.'; }
 load();
 
-function commit(next) {
-  try {
-    localStorage.setItem(keys[mode], JSON.stringify(next));
-    state = next;
-    storageError = '';
-    return true;
-  } catch {
-    storageError = 'Your change could not be saved. Free some browser storage or check your browser settings, then try again.';
-    const formError = dialog.querySelector('.form-error');
-    if (dialog.open && formError) formError.textContent = storageError;
-    else { render(); announce(storageError); }
+async function commit(next, allowRecovery = false) {
+  const workspace = mode;
+  const expected = dialog.open ? dialogRaw : loadedRaw;
+  const save = () => {
+    try {
+      if (mode !== workspace) throw Error('Workspace changed. Reopen this action.');
+      if (recoveryRaw !== null && !allowRecovery) throw Error('Recover your saved plan before making changes.');
+      if (localStorage.getItem(keys[workspace]) !== expected) {
+        throw Error('This plan changed in another tab. Close this dialog and reopen it to use the latest plan.');
+      }
+      const serialized = JSON.stringify({...next, storageVersion:1});
+      localStorage.setItem(keys[workspace], serialized);
+      loadedRaw = serialized;
+      recoveryRaw = null;
+      state = next;
+      storageError = '';
+      return true;
+    } catch (error) {
+      storageError = error.name === 'QuotaExceededError' || error.name === 'SecurityError' ?
+        'Your change could not be saved. Free some browser storage or check your browser settings, then try again.' : error.message;
+      const formError = dialog.querySelector('.form-error');
+      if (dialog.open && formError) formError.textContent = storageError;
+      else { render(); announce(storageError); }
+      return false;
+    }
+  };
+  if (!navigator.locks) {
+    announce('Saving requires a browser with Web Locks. Use a current browser on localhost or HTTPS.');
     return false;
   }
+  return navigator.locks.request('afterfile:' + keys[workspace], save);
 }
 function changeMode(next) {
   try { localStorage.setItem(keys.mode, next); }
@@ -448,19 +482,19 @@ function contacts() {
 function settings() {
   const setting = (title, copy, controls) => '<div class="setting"><div><h3>' + title + '</h3><p class="panel-copy">' +
     copy + '</p></div><div class="actions">' + controls + '</div></div>';
-  const workspace = setting('Current workspace', mode === 'demo' ? 'Sample plan' : 'Personal plan',
+  const workspace = setting('Current workspace', mode === 'demo' ? 'Sample plan' : 'Personal plan. This browser stores your plan without encryption. Keep passwords and recovery secrets out of it.',
     mode === 'demo' ? action('Open personal plan', 'personal') : action('Open sample plan', 'demo'));
-  const exports = setting('Backup and restore', 'Keep a private JSON backup of this plan. Preview a backup before restoring it.',
-    action('Download JSON', 'export', 'button primary', 'download') + action('Restore from JSON', 'restore') +
+  const exports = setting('Backup and restore', 'Plain JSON backups are unencrypted. Store them privately. Preview a backup before restoring it.',
+    action('Encrypted backup', 'encrypted-export', 'button primary', 'download') + action('Download JSON', 'export') + action('Restore from JSON', 'restore') +
     action('Print summary', 'print'));
   const deletion = setting('Delete', 'Permanently remove this workspace’s planning records and saved guidance.',
     action('Delete this plan', 'delete-plan', 'button danger'));
-  const storage = setting('Browser storage', 'Your plan is stored in this browser. Clearing site data can remove it. Use localhost for offline launches and installation.',
+  const storage = setting('Browser storage', 'Your plan is stored in this browser. Clearing site data can remove it. Use localhost or HTTPS for offline launches and installation.',
     action('Request persistent storage', 'persist') + (installEvent ? action('Install app', 'install') : ''));
   const guidance = setting('Saved policy guidance', 'Remove offline copies and downloaded catalog updates.',
     action('Clear saved guidance', 'clear-policies'));
   return header('Plan settings') + panel('Plan data', workspace + exports + deletion) +
-    '<div class="section">' + panel('Offline and storage', storage + guidance) + '</div>';
+    '<div class="section">' + panel('Offline and storage', storage + guidance) + '<p class="panel-copy">Afterfile ' + APP_VERSION + ' · <a href="PRIVACY.md">Privacy</a> · <a href="INSTALL.md">Installation and recovery</a></p>' + '</div>';
 }
 
 function textField(label, name, value, {required = false, wide = false, type = 'text'} = {}) {
@@ -475,7 +509,7 @@ function notesField(label, copy, value) {
     esc(value) + '</textarea><small>' + esc(copy) + '</small></label>';
 }
 function openDialog(title, content, focusSelector = 'input:not([type=hidden]),select,.button') {
-  if (!dialog.open) lastTrigger = document.activeElement;
+  if (!dialog.open) { lastTrigger = document.activeElement; dialogRaw = loadedRaw; }
   dialog.innerHTML = '<div class="dialog-head"><h2 id="dialog-title" tabindex="-1">' + esc(title) +
     '</h2><button type="button" class="icon-button" data-action="close" aria-label="Close dialog">' + icon('close') +
     '</button></div><div class="dialog-body">' + content + '</div>';
@@ -579,7 +613,7 @@ function openPlanReview(accountId) {
     action('Edit account', 'account', 'link-button', '', account.id) + '</div>', '#dialog-title');
 }
 
-function savePlanReview(accountId, markReviewed) {
+async function savePlanReview(accountId, markReviewed) {
   const account = accountById(accountId);
   if (!account) {
     finish('This account is no longer available.');
@@ -599,7 +633,7 @@ function savePlanReview(accountId, markReviewed) {
     lastPlanReview: markReviewed ? today : account.lastPlanReview || ''
   };
   const accounts = state.accounts.map(item => item.id === accountId ? updated : item);
-  if (commit({...state, accounts})) finish(markReviewed ? 'Review recorded.' : date ? 'Review date saved.' : 'Review date cleared.');
+  if (await commit({...state, accounts})) finish(markReviewed ? 'Review recorded.' : date ? 'Review date saved.' : 'Review date cleared.');
 }
 
 function policyDialog(policyId, accountId) {
@@ -635,7 +669,26 @@ function announce(message) {
   toast.textContent = message;
   toastTimer = setTimeout(() => { toast.textContent = ''; }, 4000);
 }
-function submit(event) {
+async function submit(event) {
+  if (event.target.matches('[data-encrypt]')) {
+    event.preventDefault();
+    const element = event.target;
+    const fields = new FormData(element);
+    const password = fields.get('password');
+    const error = element.querySelector('.form-error');
+    if (password !== fields.get('confirmation')) { error.textContent = 'Passwords must match.'; return; }
+    const button = element.querySelector('button[type=submit],button.primary');
+    button.disabled = true;
+    try {
+      const encrypted = await backupCrypto.encrypt({formatVersion:1, exportedAt:new Date().toISOString(), workspace:mode, ...state}, password);
+      if (!element.isConnected) return;
+      saveFile(JSON.stringify(encrypted), 'afterfile-encrypted.json');
+      finish('Encrypted backup prepared.');
+    } catch { error.textContent = 'Backup could not be encrypted. Use a current browser on localhost or HTTPS.'; }
+    finally { if (button.isConnected) button.disabled = false; }
+    return;
+  }
+
   const element = event.target.closest('[data-form]');
   if (!element) return;
   event.preventDefault();
@@ -660,37 +713,40 @@ function submit(event) {
   } : {id:itemId, name:value('name'), role:value('role'), email:value('email'), notes:value('notes')};
   const collection = isAccount ? 'accounts' : 'contacts';
   const records = old ? state[collection].map(entry => entry.id === itemId ? item : entry) : [item, ...state[collection]];
-  if (commit({...state, [collection]:records})) finish(isAccount ? 'Account saved.' : 'Trusted contact saved.');
+  if (await commit({...state, [collection]:records})) finish(isAccount ? 'Account saved.' : 'Trusted contact saved.');
 }
-function remove(type, itemId) {
+async function remove(type, itemId) {
   const changes = type === 'account' ? {accounts:state.accounts.filter(item => item.id !== itemId)} : {
     contacts:state.contacts.filter(item => item.id !== itemId),
     accounts:state.accounts.map(account => account.contact === itemId ? {...account, contact:''} : account)
   };
-  if (commit({...state, ...changes})) finish(type === 'account' ? 'Account removed.' : 'Trusted contact removed.');
+  if (await commit({...state, ...changes})) finish(type === 'account' ? 'Account removed.' : 'Trusted contact removed.');
 }
-function togglePolicy(policyId) {
+async function togglePolicy(policyId) {
   const saved = {...state.savedPolicies};
   const removing = Boolean(saved[policyId]);
   if (removing) delete saved[policyId];
   else saved[policyId] = policyById(policyId);
-  if (commit({...state, savedPolicies:saved})) finish(removing ? 'Offline copy removed.' : 'Guidance saved for offline use.');
+  if (await commit({...state, savedPolicies:saved})) finish(removing ? 'Offline copy removed.' : 'Guidance saved for offline use.');
 }
-function reviewPolicy(accountId) {
+async function reviewPolicy(accountId) {
   const accounts = state.accounts.map(account => account.id === accountId ? {...account, reviewed:policyVersion(account.policy)} : account);
-  if (commit({...state, accounts})) finish('Policy review recorded.');
+  if (await commit({...state, accounts})) finish('Policy review recorded.');
 }
-function download() {
-  const data = JSON.stringify({formatVersion:1, exportedAt:new Date().toISOString(), workspace:mode, ...state}, null, 2);
+function saveFile(data, filename) {
   const url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'digital-legacy-' + mode + '.json';
+  anchor.download = filename;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function download() {
+  const data = JSON.stringify({formatVersion:1, exportedAt:new Date().toISOString(), workspace:mode, ...state}, null, 2);
+  saveFile(data, 'afterfile-' + mode + '.json');
   announce('JSON export prepared.');
 }
-function readBackupPlan(input) {
+function readBackupPlan(input, useCurrentPolicies = true) {
   const record = value => value && typeof value === 'object' && !Array.isArray(value);
   const validId = value => typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,127}$/i.test(value);
   const requireShape = valid => {
@@ -718,7 +774,8 @@ function readBackupPlan(input) {
     requireShape(record(entries));
     return Object.fromEntries(Object.entries(entries).map(([key, policy]) => {
       requireShape(validId(key) && validPolicy(policy) && policy.id === key);
-      const known = policyById(key);
+      const known = useCurrentPolicies ? policyById(key) : undefined;
+      if (!useCurrentPolicies) return [key, policy];
       if (known && known.version >= policy.version) return [key, known];
       return [key, {
         id:key, name:policy.name, version:policy.version, topics:policy.topics, aliases:policy.aliases,
@@ -759,8 +816,9 @@ function readBackupPlan(input) {
 
 function openRestore() {
   restoreDraft = undefined;
-  openDialog('Restore from JSON', '<p>Select a Afterfile backup to preview the contents.</p>' +
+  openDialog('Restore from JSON', '<p>Select an Afterfile backup to preview the contents.</p>' +
     '<label class="field">Backup file<input type="file" accept=".json,application/json" data-backup-file></label>' +
+    '<label class="field">Password for encrypted backup<input type="password" name="backupPassword" autocomplete="current-password"><small>Leave blank for a plain JSON backup.</small></label>' +
     '<p class="form-error" role="alert"></p><div class="actions">' + action('Cancel', 'close') + '</div>');
 }
 
@@ -770,11 +828,15 @@ async function selectBackup(input) {
   const error = dialog.querySelector('.form-error');
   error.textContent = '';
   try {
+    if (file.size > 20000000) throw Error('Backup files must be smaller than 20 MB.');
+    const password = dialog.querySelector('[name=backupPassword]').value;
     const source = await file.text();
     if (!input.isConnected || input.files[0] !== file) return;
     let decoded;
     try { decoded = JSON.parse(source); }
     catch { throw new Error('This file is not valid JSON. Choose a backup exported from the app.'); }
+    if (Object.hasOwn(decoded, 'encryptedBackupVersion')) decoded = await backupCrypto.decrypt(decoded, password);
+    if (!input.isConnected || input.files[0] !== file) return;
     previewRestore(readBackupPlan(decoded));
   } catch (failure) {
     if (input.isConnected && input.files[0] === file) {
@@ -815,7 +877,7 @@ function previewRestore(backup, updated = false) {
     action('Choose another file', 'restore') + action('Cancel', 'close') + '</div>');
 }
 
-function restorePlan(replace) {
+async function restorePlan(replace) {
   if (!restoreDraft) return;
   const {backup, before} = restoreDraft;
   if (before !== state) {
@@ -834,7 +896,7 @@ function restorePlan(replace) {
     policies:{...plan.policies, ...state.policies},
     savedPolicies:{...plan.savedPolicies, ...state.savedPolicies}
   };
-  if (commit(next)) finish(replace ? 'Plan replaced from backup.' : 'Backup restored.');
+  if (await commit(next, recoveryRaw !== null)) finish(replace ? 'Plan replaced from backup.' : 'Backup restored.');
 }
 
 const printDisclaimer = '<p class="print-notice"><strong>For planning and informational purposes only.</strong> ' +
@@ -932,7 +994,7 @@ async function refresh() {
       if (policy.version > (policyById(policy.id)?.version || 0)) policies[policy.id] = policy;
       if (savedPolicies[policy.id] && policy.version > savedPolicies[policy.id].version) savedPolicies[policy.id] = policy;
     }
-    if (commit({...state, policies, savedPolicies})) announce('Catalog checked. Your guidance is up to date with this local catalog.');
+    if (await commit({...state, policies, savedPolicies})) announce('Catalog checked. Your guidance is up to date with this local catalog.');
   } catch {
     refreshError = 'The local catalog could not be refreshed. Existing guidance is still available.';
   } finally {
@@ -1002,10 +1064,20 @@ function render() {
   menuToggle.classList.toggle('has-current', secondaryPages.includes(page));
   const notes = [
     storageError,
+    mode === 'personal' && !state.accounts.length ? 'Your personal plan is stored in this browser without encryption. Keep credentials out of it and create private backups in Plan settings.' : '',
     !navigator.onLine ? 'You’re offline. Changes to your plan still save in this browser.' : '',
     page === 'guide' && refreshing ? 'Checking the local catalog…' : '',
     page === 'guide' ? refreshError : ''
   ].filter(Boolean);
+  if (recoveryRaw !== null) {
+    main.innerHTML = header('Recover your plan') +
+      '<p class="notice" role="alert">' + esc(storageError) + '</p>' +
+      '<p>Download the preserved data before restoring a known good backup or deleting this workspace. A recovery file may require technical help to repair.</p><div class="actions">' +
+      action('Download preserved data', 'recovery-export') + action('Restore backup', 'restore') +
+      action('Delete this plan', 'delete-plan', 'button danger') +
+      action(mode === 'demo' ? 'Open personal plan' : 'Open sample plan', mode === 'demo' ? 'personal' : 'demo') + '</div>';
+    return;
+  }
   main.innerHTML = notes.map(note => '<p class="notice" role="status">' + icon('info') + '<span>' + esc(note) + '</span></p>').join('') + views[page]();
   updateResults();
   document.title = page === 'overview' ? 'Afterfile' : pages[page][0] + ' · Afterfile';
@@ -1016,6 +1088,7 @@ function go(next) {
 }
 
 const commands = {
+  'recovery-export': () => saveFile(recoveryRaw, 'afterfile-recovery.json'),
   account: accountForm,
   'toggle-account-details': (_, button) => {
     button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
@@ -1047,15 +1120,20 @@ const commands = {
   'save-policy': togglePolicy,
   'review-policy': reviewPolicy,
   'clear-policies': () => confirmDialog('Clear saved guidance', 'Remove downloaded guidance and policy updates from this workspace.', 'confirm-clear-policies'),
-  'confirm-clear-policies': () => {
-    if (commit({...state, savedPolicies:{}, policies:{}})) finish('Saved guidance cleared.');
+  'confirm-clear-policies': async () => {
+    if (await commit({...state, savedPolicies:{}, policies:{}})) finish('Saved guidance cleared.');
   },
   'delete-plan': () => confirmDialog('Delete this plan', 'Permanently clear the accounts, contacts, tasks, and saved guidance in the current workspace?', 'confirm-delete-plan'),
-  'confirm-delete-plan': () => { if (commit(blank())) finish('Plan deleted.'); },
+  'confirm-delete-plan': async () => { if (await commit(blank(), true)) finish('Plan deleted.'); },
   'delete-account': itemId => confirmDialog('Delete account', 'Remove this account and its saved wishes from your inventory?', 'confirm-delete-account', itemId),
   'delete-contact': itemId => confirmDialog('Delete contact', 'Remove this contact and clear their assignments from any linked accounts?', 'confirm-delete-contact', itemId),
   'confirm-delete-account': itemId => remove('account', itemId),
   'confirm-delete-contact': itemId => remove('contact', itemId),
+  'encrypted-export': () => openDialog('Encrypted backup',
+    '<p>Choose a password of at least 12 characters. Keep it somewhere safe. A lost password cannot be recovered.</p>' +
+    '<form data-encrypt><label class="field">Backup password<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>' +
+    '<label class="field">Confirm password<input name="confirmation" type="password" minlength="12" required autocomplete="new-password"></label>' +
+    '<p class="form-error" role="alert"></p><div class="actions"><button class="button primary">Download encrypted backup</button>' + action('Cancel','close') + '</div></form>'),
   export: download,
   restore: openRestore,
   'merge-backup': () => restorePlan(false),
@@ -1106,7 +1184,7 @@ document.addEventListener('input', event => {
     dialog.querySelector('#provider-matches').textContent = query ? message : '';
   }
 });
-document.addEventListener('change', event => {
+document.addEventListener('change', async event => {
   const {filter, task} = event.target.dataset;
   if (event.target.hasAttribute('data-backup-file')) {
     selectBackup(event.target);
@@ -1134,7 +1212,7 @@ document.addEventListener('change', event => {
   }
   if (task) {
     const tasks = event.target.checked ? [...new Set([...state.tasks, task])] : state.tasks.filter(item => item !== task);
-    if (commit({...state, tasks})) announce('Checklist updated.');
+    if (await commit({...state, tasks})) announce('Checklist updated.');
     else event.target.checked = state.tasks.includes(task);
   }
 });
@@ -1144,6 +1222,8 @@ dialog.addEventListener('close', () => {
   restoreDraft = undefined;
   if (lastTrigger?.isConnected) lastTrigger.focus();
   else main.focus({preventScroll:true});
+  load();
+  render();
 });
 window.addEventListener('hashchange', () => {
   if (location.hash === '#main') return;
@@ -1164,6 +1244,10 @@ window.addEventListener('storage', event => {
   if (event.key === keys[mode] || event.key === null) {
     load();
     if (!dialog.open) render();
+    else {
+      const error = dialog.querySelector('.form-error');
+      if (error) error.textContent = 'This plan changed in another tab. Close and reopen this dialog before saving.';
+    }
   }
 });
 if ('serviceWorker' in navigator && ['http:', 'https:'].includes(location.protocol)) {
