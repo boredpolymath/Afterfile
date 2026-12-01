@@ -145,6 +145,7 @@ try {
   await guideSearch('BofA');
   assert.equal(await js('document.querySelector(".policy h2").textContent'), 'Bank of America');
   await guideSearch('retirement');
+  await until(`JSON.stringify(Array.from(document.querySelectorAll('.policy h2'), node=>node.textContent)) === JSON.stringify(['Charles Schwab','Fidelity'])`);
   assert.deepEqual(await js('Array.from(document.querySelectorAll(".policy h2"), heading => heading.textContent)'), ['Charles Schwab','Fidelity']);
   await guideSearch('');
   await set('[data-filter="policyCategory"]','');

@@ -1222,8 +1222,6 @@ dialog.addEventListener('close', () => {
   restoreDraft = undefined;
   if (lastTrigger?.isConnected) lastTrigger.focus();
   else main.focus({preventScroll:true});
-  load();
-  render();
 });
 window.addEventListener('hashchange', () => {
   if (location.hash === '#main') return;
@@ -1243,8 +1241,8 @@ window.addEventListener('beforeinstallprompt', event => {
 window.addEventListener('storage', event => {
   if (event.key === keys[mode] || event.key === null) {
     load();
-    if (!dialog.open) render();
-    else {
+    render();
+    if (dialog.open) {
       const error = dialog.querySelector('.form-error');
       if (error) error.textContent = 'This plan changed in another tab. Close and reopen this dialog before saving.';
     }

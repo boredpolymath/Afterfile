@@ -9,3 +9,5 @@ The independent review identified a correctness defect in packaging. The package
 The source review was offline and read-only. Installed dependency source, Git internals, generated diagnostics and release binaries were excluded. Development dependency advisory checking reported zero known vulnerabilities at preparation time. Browser regression checks are recorded separately in RELEASE.md.
 
 No deployed host, physical-device behavior, or professional legal assessment was reviewed. This review does not constitute an independent human penetration test or a guarantee of security.
+
+A subsequent dialog-close timing fix refreshes background content on storage events. Follow-up source inspection confirmed the Web Lock and stale-record checks remain in place.
