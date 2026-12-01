@@ -1,4 +1,4 @@
-name: Release checks
+name: Release checks and Pages
 on:
   push:
   pull_request:
@@ -17,6 +17,8 @@ jobs:
           python-version: '3.x'
       - uses: browser-actions/setup-chrome@v1
         id: chrome
+        with:
+          chrome-version: stable
       - run: npm ci
       - run: npx playwright install --with-deps firefox webkit
       - run: node tests/run.mjs
@@ -30,8 +32,30 @@ jobs:
         with:
           name: afterfile-release-candidate
           path: dist/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist/site
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: browser-diagnostics
           path: work/
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: browser
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy verified application
+        id: deployment
+        uses: actions/deploy-pages@v4

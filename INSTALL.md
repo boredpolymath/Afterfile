@@ -1,5 +1,15 @@
 # Install, update, and recover
 
+## GitHub Pages
+
+Open https://boredpolymath.github.io/Afterfile/ and install using your browser's install action or the iPhone Share menu. Load once while online before depending on offline access.
+
+Plans saved at localhost stay with that browser address. To move a local plan to the hosted app, export it locally, open the hosted app, start a personal plan, and restore the backup there.
+
+GitHub Pages serves the static files. GitHub may process connection metadata under its privacy practices. Afterfile does not upload plan contents to GitHub.
+
+Main-branch pushes deploy through .github/workflows/checks.yml only after the release checks pass. Deployment uploads the packaged site directory, which excludes development dependencies, test tools, and Git internals.
+
 ## Local installation
 
 Download and extract a release ZIP or clone the repository. With Python 3 installed, run this command inside the folder containing index.html:
@@ -38,4 +48,4 @@ If browser storage is blocked or full, changes report a save error. Free space o
 
 ## Hosting
 
-The release is a static application and can be served from HTTPS, including a subdirectory. Use a stable origin and path. Keep access logs and hosting privacy terms in mind. No hosted deployment is configured by this release.
+The release is a static application and can be served from HTTPS, including a subdirectory. Use a stable origin and path. Keep access logs and hosting privacy terms in mind. The repository deploys the verified static package to GitHub Pages.

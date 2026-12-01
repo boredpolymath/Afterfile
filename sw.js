@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'digital-legacy-shell-v24';
+const CACHE = 'digital-legacy-shell-v25';
 const shell = [
   './', './index.html', './styles.css', './app.js', './backup-crypto.js', './catalog.js',
   './manifest.webmanifest', './PRIVACY.md', './INSTALL.md', './afterfile.svg', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'

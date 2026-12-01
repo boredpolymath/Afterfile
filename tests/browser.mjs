@@ -216,10 +216,17 @@ try {
     const initial = await scrollLayout();
     assert.equal(initial.containment,'none');
     assert(initial.mainMax > 300);
-    const swipe = yDistance => run('Input.synthesizeScrollGesture',{
-      x:Math.floor(width/2), y:Math.floor(height/2), yDistance, speed:850,
-      gestureSourceType:'touch', preventFling:true
-    });
+    const swipe = async yDistance => {
+      const x = Math.floor(width/2);
+      const startY = Math.floor(height/2);
+      await run('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:startY}]});
+      for (let step=1;step<=10;step++) {
+        await run('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:startY+yDistance*step/10}]});
+        await sleep(20);
+      }
+      await run('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    };
     const sameBars = actual => {
       assert.deepEqual(actual.bars,initial.bars);
       assert.equal(actual.windowTop,0);

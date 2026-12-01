@@ -12,7 +12,7 @@ Store backups and handoffs privately. Share only with intended recipients. Delet
 
 ## Network activity
 
-The app requests its own files and provider catalog from the server where you run it. Provider links take you to external websites with their own privacy practices. A hosting service may collect ordinary access logs under its own policies. The localhost instructions keep serving on your computer.
+The app requests its own files and provider catalog from the server where you run it. Provider links take you to external websites with their own privacy practices. The public app is hosted on GitHub Pages. GitHub may collect ordinary connection and access metadata under its own privacy practices. Afterfile does not send plan contents to GitHub. The localhost instructions keep serving on your computer.
 
 ## Purpose and authority
 

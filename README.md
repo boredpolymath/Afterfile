@@ -15,6 +15,10 @@ Afterfile helps you organize digital accounts, record your wishes, and prepare t
 - **Keep a portable backup.** Export JSON and preview a backup before merging it or replacing your plan.
 - **Use it on desktop or mobile.** Install the app in a supporting browser and reopen its cached interface offline.
 
+## Open Afterfile
+
+[Launch Afterfile](https://boredpolymath.github.io/Afterfile/). Your plan stays in the browser profile you use to open it.
+
 ## Try it locally
 
 You need a modern browser and Python 3 to use this example server. There are no build steps or package dependencies.

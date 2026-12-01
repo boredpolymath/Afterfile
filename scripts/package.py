@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import zipfile
+import shutil
 
 root = Path(__file__).resolve().parents[1]
 version = (root / 'VERSION').read_text().strip()
@@ -11,8 +12,15 @@ files = sorted(path for path in root.iterdir() if path.is_file() and (path.suffi
 required = {'index.html','app.js','backup-crypto.js','styles.css','catalog.js','policies.json','sw.js',
             'manifest.webmanifest','afterfile.svg','favicon.png','apple-touch-icon.png','icon-192.png','icon-512.png','PRIVACY.md','INSTALL.md'}
 assert required.issubset({path.name for path in files}), 'Release package is missing required app files'
+site = destination / 'site'
+site.mkdir(exist_ok=True)
+files.extend(sorted((root / 'docs').glob('*.png')))
+for path in files:
+    target = site / path.relative_to(root)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(path, target)
+(site / '.nojekyll').touch()
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
-    files.extend(sorted((root / 'docs').glob('*.png')))
     for path in files:
         info = zipfile.ZipInfo(f'afterfile-{version}/{path.relative_to(root)}', (2026, 11, 30, 0, 0, 0))
         info.compress_type = zipfile.ZIP_DEFLATED
