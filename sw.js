@@ -1,13 +1,13 @@
 'use strict';
 
 const CACHE_PREFIX = 'afterfile:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v26';
+const CACHE = CACHE_PREFIX + 'v27';
 const shell = [
   './', './index.html', './styles.css', './app.js', './backup-crypto.js', './catalog.js',
   './manifest.webmanifest', './PRIVACY.md', './INSTALL.md', './afterfile.svg', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'
 ];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell.map(file => new Request(file, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key =>
