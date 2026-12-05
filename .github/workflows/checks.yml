@@ -2,6 +2,7 @@ name: Release checks and Pages
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -37,7 +38,7 @@ jobs:
           name: afterfile-release-candidate
           path: dist/
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist/site
       - uses: actions/upload-artifact@v4
@@ -47,7 +48,7 @@ jobs:
           path: work/
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: browser
     runs-on: ubuntu-latest
     permissions:
