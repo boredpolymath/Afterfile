@@ -1,6 +1,6 @@
 # Release acceptance
 
-The current version is 1.0.0-rc.1. It is a release candidate. Publish v1.0.0 after the remaining acceptance checks are recorded.
+The current version is 1.0.0-rc.2. It is a release candidate. Publish v1.0.0 after the remaining acceptance checks are recorded.
 
 ## Automated checks
 
@@ -13,7 +13,7 @@ npm test
 python3 scripts/package.py
 ```
 
-Set CHROME_PATH to the Chrome executable when it differs from the macOS default. The runner binds only to localhost, uses a temporary browser profile, and writes screenshots and PDFs under ignored work/. The workflow runs the same checks on Ubuntu.
+Set CHROME_PATH to the Chrome executable when it differs from the macOS default. The runner binds only to localhost, uses a temporary browser profile, and writes screenshots and PDFs under ignored work/. The workflow runs the same checks on Ubuntu. Run **Release checks and Pages** from `main` to rebuild, verify, and redeploy the current candidate.
 
 ## Manual acceptance record
 
