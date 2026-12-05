@@ -185,7 +185,11 @@ function changeMode(next) {
 function esc(value = '') {
   return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
 }
-const id = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+const id = () => {
+  if (globalThis.crypto.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+};
 const options = (values, current, empty) => (empty === undefined ? '' : '<option value="">' + esc(empty) + '</option>') +
   values.map(entry => {
     const [value, label] = Array.isArray(entry) ? entry : [entry, entry];
@@ -236,7 +240,7 @@ function searchProviders(policies, query, includeTopics = false) {
     if (names.includes(term)) results.push({policy, rank:0});
     else if (names.some(name => name.startsWith(term))) results.push({policy, rank:1});
     else if (names.some(name => name.includes(term))) results.push({policy, rank:2});
-    else if (includeTopics && matches(term, policy.category, policy.accountType, ...policy.topics)) results.push({policy, rank:3});
+    else if (includeTopics && matches(term, policy.category, policy.accountType, policy.topics.join(' '))) results.push({policy, rank:3});
   }
   return results.sort((a, b) => a.rank - b.rank).map(result => result.policy);
 }
