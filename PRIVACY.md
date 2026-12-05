@@ -1,6 +1,6 @@
 # Privacy
 
-Afterfile saves account inventories, contacts, instructions, checklists, and guidance in the current browser profile. The app has no sign-in service, analytics, tracking cookies, or cloud synchronization.
+Afterfile saves account inventories, contacts, instructions, checklists, and guidance in the current browser profile. The app has no sign-in service, advertising, or cloud synchronization.
 
 Browser storage is unencrypted. Anyone with access to that profile may be able to read it. Keep passwords, private keys, recovery codes, and other authentication secrets out of your plan.
 
@@ -19,3 +19,7 @@ The app requests its own files and provider catalog from the server where you ru
 Afterfile organizes wishes and general information. Content does not constitute legal, financial, or tax advice. Recording a contact or instruction does not grant account access or legal authority, create a will, or replace estate documents. Check current provider requirements and consult a qualified professional for your circumstances.
 
 Report privacy issues using SECURITY.md. This statement describes the bundled application. Operators who alter or host it should review the statement for their deployment.
+
+## Optional usage analytics
+
+Optional Google Analytics counts opens of the hosted app after you turn it on in Analytics preferences. The isolated analytics page receives the public app name and standard browser and connection details. It may use analytics cookies that expire when the browser session ends. Workspace contents, searches, and in-app activity are excluded. Turn it off anytime using the same control.

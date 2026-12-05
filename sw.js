@@ -1,9 +1,9 @@
 'use strict';
 
 const CACHE_PREFIX = 'afterfile:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v28';
+const CACHE = CACHE_PREFIX + 'v29';
 const shell = [
-  './', './index.html', './styles.css', './app.js', './backup-crypto.js', './catalog.js',
+  './', './index.html', './analytics.js', './analytics.css', './styles.css', './app.js', './backup-crypto.js', './catalog.js',
   './manifest.webmanifest', './PRIVACY.md', './INSTALL.md', './afterfile.svg', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'
 ];
 self.addEventListener('install', event => {

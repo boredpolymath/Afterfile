@@ -37,7 +37,7 @@ Keep using the same browser profile and address to return to your plan. On a sup
 
 ## Your plan and privacy
 
-Planning records stay in the browser's local storage. Afterfile has no account service, cloud sync, or analytics. Provider links open external websites.
+Planning records stay in the browser's local storage. Afterfile has no account service or cloud sync. Optional app-open analytics is available under Analytics preferences. Provider links open external websites.
 
 Browser storage and plain JSON exports are unencrypted. Password-encrypted backups are available in Plan settings. Anyone with access to the browser profile or an exported file may be able to read the plan. Keep passwords, recovery keys, and access codes out of account instructions. Store exports privately.
 
